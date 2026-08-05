@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(HouseholdTaskPlanner());
+
+class HouseholdTaskPlanner extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Household Task Planner',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: TaskListPage(),
+    );
+  }
+}
+
+class Task {
+  String title;
+  bool isDone;
+
+  Task({required this.title, this.isDone = false});
+}
+
+class TaskListPage extends StatefulWidget {
+  @override
+  _TaskListPageState createState() => _TaskListPageState();
+}
+
+class _TaskListPageState extends State<TaskListPage> {
+  List<Task> tasks = [];
+
+  final TextEditingController _taskController = TextEditingController();
+
+  void _addTask() {
+    String taskTitle = _taskController.text.trim();
+    if (taskTitle.isNotEmpty) {
+      setState(() {
+        tasks.add(Task(title: taskTitle));
+      });
+      _taskController.clear();
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _showAddTaskDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Add Task'),
+        content: TextField(
+          controller: _taskController,
+          autofocus: true,
+          decoration: InputDecoration(hintText: 'Task description'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: _addTask,
+            child: Text('Add'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTaskItem(Task task, int index) {
+    return ListTile(
+      leading: Checkbox(
+        value: task.isDone,
+        onChanged: (bool? value) {
+          setState(() {
+            task.isDone = value ?? false;
+          });
+        },
+      ),
+      title: Text(
+        task.title,
+        style: TextStyle(
+          decoration: task.isDone ? TextDecoration.lineThrough : null,
+        ),
+      ),
+      trailing: IconButton(
+        icon: Icon(Icons.delete),
+        onPressed: () {
+          setState(() {
+            tasks.removeAt(index);
+          });
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Household Task Planner'),
+      ),
+      body: tasks.isEmpty
+          ? Center(child: Text('No tasks available'))
+          : ListView.builder(
+              itemCount: tasks.length,
+              itemBuilder: (context, index) {
+                return _buildTaskItem(tasks[index], index);
+              },
+            ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showAddTaskDialog,
+        tooltip: 'Add Task',
+        child: Icon(Icons.add),
+      ),
+    );
+  }
+}
